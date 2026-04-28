@@ -1,0 +1,53 @@
+<h1>Witaj!</h1>
+
+<div id="pet-container">
+    <% if (pet) { %>
+        <div style="border: 2px solid #333; padding: 20px; width: 350px; background: #f9f9f9;">
+            <h2 id="pet-name"><%= pet.name %></h2>
+            
+            <p>🍲 Głód: <strong id="hunger"><%= pet.hunger %></strong> / 100</p>
+            <p>😊 Szczęście: <strong id="happiness"><%= pet.happiness %></strong> / 100</p>
+            <p>⚡ Energia: <strong id="energy"><%= pet.energy %></strong> / 100</p>
+
+            <hr>
+            <button onclick="handleAction('feed')">Nakarm (🍲)</button>
+            <button onclick="handleAction('play')">Baw się (⚽)</button>
+            <button onclick="handleAction('sleep')">Uśpij (💤)</button>
+        </div>
+    <% } else { %>
+        <h2>Nie masz jeszcze zwierzaka!</h2>
+        <form action="/pet/create" method="POST">
+            <input type="text" name="name" placeholder="Imię zwierzaka" required>
+            <button type="submit">Adoptuj</button>
+        </form>
+    <% } %>
+</div>
+
+<br>
+<a href="/auth/logout">Wyloguj się</a>
+
+<script>
+    function updateUI(data) {
+        if (!data) return;
+        document.getElementById('hunger').innerText = data.hunger;
+        document.getElementById('happiness').innerText = data.happiness;
+        document.getElementById('energy').innerText = data.energy;
+        
+        document.getElementById('hunger').style.color = data.hunger >= 90 ? 'red' : 'black';
+        document.getElementById('energy').style.color = data.energy <= 10 ? 'red' : 'black';
+    }
+
+    async function handleAction(action) {
+        const response = await fetch(`/pet/${action}`, { method: 'POST' });
+        const data = await response.json();
+        updateUI(data);
+    }
+
+    <% if (pet) { %>
+        setInterval(async () => {
+            const response = await fetch('/pet/status');
+            const data = await response.json();
+            updateUI(data);
+        }, 2000);
+    <% } %>
+</script>
